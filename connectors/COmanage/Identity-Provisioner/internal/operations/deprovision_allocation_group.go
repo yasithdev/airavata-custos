@@ -33,7 +33,7 @@ func (o *Orchestrator) DeprovisionAllocationGroup(ctx context.Context, a *models
 	if err != nil || groupID == 0 {
 		return err
 	}
-	if err := o.deleteCoGroup(groupID); err != nil {
+	if err := o.removeCoGroup(groupID); err != nil {
 		return err
 	}
 	o.auditAllocation(ctx, a, "ComanageAllocationGroupDeleted", fmt.Sprintf("group=%s co_group_id=%d", *a.PosixGroup, groupID))

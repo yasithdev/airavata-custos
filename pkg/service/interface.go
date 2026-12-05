@@ -115,7 +115,7 @@ type ComputeClusterUserService interface {
 
 // StorageService exposes what a storage connector calls on core.
 type StorageService interface {
-	SyncStorages(ctx context.Context, clusterID string) ([]models.Storage, error)
+	ReconcileStorages(ctx context.Context, clusterID string) ([]models.Storage, error)
 }
 
 // ComputeAllocationService exposes compute-allocation CRUD.
@@ -262,8 +262,8 @@ type RoleService interface {
 	GetRole(ctx context.Context, roleID string) (*models.Role, error)
 	ListRoles(ctx context.Context) ([]models.Role, error)
 	ListRolePrivileges(ctx context.Context, roleID string) ([]models.PrivilegeKey, error)
-	GrantPrivilegeToRole(ctx context.Context, roleID string, privilege models.PrivilegeKey, actorID string) error
-	RevokePrivilegeFromRole(ctx context.Context, roleID string, privilege models.PrivilegeKey, actorID string) error
+	AddPrivilegeToRole(ctx context.Context, roleID string, privilege models.PrivilegeKey, actorID string) error
+	RemovePrivilegeFromRole(ctx context.Context, roleID string, privilege models.PrivilegeKey, actorID string) error
 }
 
 // UserRoleService manages role assignments. Granting and revoking require

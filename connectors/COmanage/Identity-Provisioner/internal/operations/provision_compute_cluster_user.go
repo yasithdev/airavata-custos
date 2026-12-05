@@ -35,7 +35,7 @@ import (
 	"github.com/apache/airavata-custos/pkg/models"
 )
 
-func (o *Orchestrator) provisionUnixClusterAccountImpl(ctx context.Context, cu *models.ComputeClusterUser) error {
+func (o *Orchestrator) provisionComputeClusterUserImpl(ctx context.Context, cu *models.ComputeClusterUser) error {
 	log := slog.With("correlation_id", cu.ID, "custos_user_id", cu.UserID, "unix_cluster_id", o.c.Config().UnixClusterID)
 
 	user, err := o.core.GetUser(ctx, cu.UserID)
@@ -64,14 +64,13 @@ func (o *Orchestrator) provisionUnixClusterAccountImpl(ctx context.Context, cu *
 	identity, err := o.findCoPersonUserIdentity(identityCtx, cu.UserID)
 	if err == nil && identity == nil {
 		_, err = o.core.CreateUserIdentity(identityCtx, &models.UserIdentity{UserID: cu.UserID, Source: comanageIdentitySource, ExternalID: personID})
+	} else if err == nil {
+		identity.ExternalID = personID
+		err = o.core.UpdateUserIdentity(identityCtx, identity)
 	}
-	// The span records a failed find or create, not a failed update.
 	if err != nil {
 		identitySpan.RecordError(err)
 		identitySpan.SetStatus(codes.Error, err.Error())
-	} else if identity != nil {
-		identity.ExternalID = personID
-		err = o.core.UpdateUserIdentity(identityCtx, identity)
 	}
 	identitySpan.End()
 	if err != nil {

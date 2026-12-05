@@ -72,13 +72,13 @@ func withoutUnixClusterAccount(composite json.RawMessage, username string) ([]by
 		var got string
 		return json.Unmarshal(raw, &got) == nil && got == want
 	}
-	account, err := deleteEntries(top, "UnixClusterAccount", func(e map[string]json.RawMessage) bool {
+	account, err := dropEntries(top, "UnixClusterAccount", func(e map[string]json.RawMessage) bool {
 		return is(e["username"], username)
 	})
 	if err != nil {
 		return nil, false, err
 	}
-	ident, err := deleteEntries(top, "Identifier", func(e map[string]json.RawMessage) bool {
+	ident, err := dropEntries(top, "Identifier", func(e map[string]json.RawMessage) bool {
 		return is(e["type"], "uid") && is(e["identifier"], username)
 	})
 	if err != nil {
@@ -91,9 +91,9 @@ func withoutUnixClusterAccount(composite json.RawMessage, username string) ([]by
 	return out, account || ident, nil
 }
 
-// deleteEntries removes the matching entries of one composite array and reports
+// dropEntries removes the matching entries of one composite array and reports
 // whether any matched.
-func deleteEntries(top map[string]json.RawMessage, key string, match func(map[string]json.RawMessage) bool) (bool, error) {
+func dropEntries(top map[string]json.RawMessage, key string, match func(map[string]json.RawMessage) bool) (bool, error) {
 	raw, ok := top[key]
 	if !ok {
 		return false, nil

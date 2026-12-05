@@ -58,7 +58,7 @@ func (s *Service) SetProjectRole(ctx context.Context, projectID, userID, role st
 	}
 
 	return s.inTx(ctx, func(tx *sql.Tx) error {
-		return s.projMemberships.SetRole(ctx, tx, &models.ProjectMembership{
+		return s.projMemberships.Upsert(ctx, tx, &models.ProjectMembership{
 			ProjectID: projectID, UserID: userID, Role: pr, AddedTime: nowUTC(),
 		})
 	})

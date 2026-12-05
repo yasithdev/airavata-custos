@@ -30,11 +30,11 @@ import (
 	"github.com/apache/airavata-custos/pkg/models"
 )
 
-// DeprovisionUnixClusterAccount removes what provisioning created for a ComputeClusterUser:
+// DeprovisionComputeClusterUser removes what provisioning created for a ComputeClusterUser:
 // the account and login name on the person, the admin group membership, and
 // the account's primary group. The person stays in the registry. It is safe
 // to run again, anything already removed is skipped.
-func (o *Orchestrator) DeprovisionUnixClusterAccount(ctx context.Context, cu *models.ComputeClusterUser) (err error) {
+func (o *Orchestrator) DeprovisionComputeClusterUser(ctx context.Context, cu *models.ComputeClusterUser) (err error) {
 	ctx, span := tracing.Start(ctx, "comanage.remove_posix_account")
 	defer span.End()
 	span.SetAttributes(attribute.String("comanage.cluster_user_id", cu.ID))
@@ -64,7 +64,7 @@ func (o *Orchestrator) DeprovisionUnixClusterAccount(ctx context.Context, cu *mo
 
 	// The account names this group as its primary group, so it goes last.
 	if groupID != 0 {
-		if err := o.deleteCoGroup(groupID); err != nil {
+		if err := o.removeCoGroup(groupID); err != nil {
 			return err
 		}
 	}
@@ -123,8 +123,8 @@ func ignoreNotFound(err error) error {
 	return err
 }
 
-// deleteCoGroup unbinds a group from the UnixCluster, then deletes it.
-func (o *Orchestrator) deleteCoGroup(groupID int) error {
+// removeCoGroup unbinds a group from the UnixCluster, then deletes it.
+func (o *Orchestrator) removeCoGroup(groupID int) error {
 	bindingID, err := o.c.FindUnixClusterGroup(groupID)
 	if err != nil {
 		return fmt.Errorf("find cluster group binding: %w", err)

@@ -174,7 +174,7 @@ func (s *Service) BootstrapSuperAdmin(ctx context.Context, email, source string)
 		if err != nil {
 			return fmt.Errorf("ensure super_admin role: %w", err)
 		}
-		if err := s.grantMissingPrivilegesTx(ctx, tx, role.ID); err != nil {
+		if err := s.addMissingPrivilegesTx(ctx, tx, role.ID); err != nil {
 			return fmt.Errorf("ensure super_admin role: %w", err)
 		}
 		existing, err := s.userRoles.FindForUpdate(ctx, tx, user.ID, role.ID)
@@ -268,15 +268,15 @@ func (s *Service) findOrCreateSuperAdminRoleTx(ctx context.Context, tx *sql.Tx) 
 	return role, nil
 }
 
-// grantMissingPrivilegesTx grants the role every known privilege it lacks.
-func (s *Service) grantMissingPrivilegesTx(ctx context.Context, tx *sql.Tx, roleID string) error {
+// addMissingPrivilegesTx adds every known privilege the role lacks.
+func (s *Service) addMissingPrivilegesTx(ctx context.Context, tx *sql.Tx, roleID string) error {
 	for _, key := range models.KnownPrivileges() {
 		has, err := s.roles.HasPrivilege(ctx, tx, roleID, key)
 		if err != nil {
 			return fmt.Errorf("check super_admin privilege %s: %w", key, err)
 		}
 		if !has {
-			if err := s.roles.GrantPrivilege(ctx, tx, roleID, key); err != nil {
+			if err := s.roles.AddPrivilege(ctx, tx, roleID, key); err != nil {
 				return fmt.Errorf("attach %s to super_admin: %w", key, err)
 			}
 		}
@@ -325,7 +325,7 @@ func (s *Service) findOrCreateAdminRoleTx(ctx context.Context, tx *sql.Tx) (*mod
 		if key == models.PrivilegesGrant || key == models.RolesManage || key == models.ServiceAccountsManage {
 			continue
 		}
-		if err := s.roles.GrantPrivilege(ctx, tx, role.ID, key); err != nil {
+		if err := s.roles.AddPrivilege(ctx, tx, role.ID, key); err != nil {
 			return nil, fmt.Errorf("attach %s to admin: %w", key, err)
 		}
 	}

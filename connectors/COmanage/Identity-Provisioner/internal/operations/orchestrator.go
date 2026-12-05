@@ -55,9 +55,9 @@ func New(c *client.Client, core *service.Service) *Orchestrator {
 	return &Orchestrator{c: c, core: core}
 }
 
-// ProvisionUnixClusterAccount creates the UnixClusterAccount in the registry. An account
+// ProvisionComputeClusterUser creates the UnixClusterAccount in the registry. An account
 // that is not approved is skipped, whichever event asked for it.
-func (o *Orchestrator) ProvisionUnixClusterAccount(ctx context.Context, cu *models.ComputeClusterUser) error {
+func (o *Orchestrator) ProvisionComputeClusterUser(ctx context.Context, cu *models.ComputeClusterUser) error {
 	if cu.ApprovalStatus != models.ComputeClusterUserApproved {
 		return nil
 	}
@@ -68,7 +68,7 @@ func (o *Orchestrator) ProvisionUnixClusterAccount(ctx context.Context, cu *mode
 		attribute.String("comanage.user_id", cu.UserID),
 		attribute.Int("comanage.co_id", o.c.Config().COID),
 	)
-	if err := o.provisionUnixClusterAccountImpl(ctx, cu); err != nil {
+	if err := o.provisionComputeClusterUserImpl(ctx, cu); err != nil {
 		span.RecordError(err)
 		span.SetStatus(codes.Error, err.Error())
 		return err
