@@ -5320,12 +5320,12 @@ paths:
             type: object
       security:
       - BearerAuth: []
-      summary: Grant a privilege to a role
+      summary: Add a privilege to a role
       tags:
       - Roles
   /roles/{id}/privileges/{key}:
     delete:
-      description: Revocation propagates to every holder. Refuses to revoke `privileges:grant`
+      description: Removal propagates to every holder. Refuses to remove `privileges:grant`
         or `roles:manage` if that would leave no role anywhere carrying it.
       parameters:
       - description: Role ID
@@ -5382,7 +5382,7 @@ paths:
             type: object
       security:
       - BearerAuth: []
-      summary: Revoke a privilege from a role
+      summary: Remove a privilege from a role
       tags:
       - Roles
   /service-accounts:
