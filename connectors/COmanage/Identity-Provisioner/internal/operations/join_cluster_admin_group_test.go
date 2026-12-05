@@ -46,15 +46,15 @@ func hasAudit(core *fakeCore, eventType string) bool {
 }
 
 // Make sure all the members are added as plain members without making them owners.
-func TestProvisionAdminGroupMembership_JoinsAsPlainMember(t *testing.T) {
+func TestJoinClusterAdminGroup_JoinsAsPlainMember(t *testing.T) {
 	reg := &mockRegistry{adminGroup: adminGroupID}
 	srv := mockComanageServer(t, reg)
 	defer srv.Close()
 	core := adminCore()
 
 	cu := &models.ComputeClusterUser{ID: "ccu-1", UserID: "user-1", AccessLevel: models.ClusterAccessAdmin}
-	if err := newOrchestratorForTest(t, srv, core, adminGroupName).ProvisionAdminGroupMembership(context.Background(), cu); err != nil {
-		t.Fatalf("ProvisionAdminGroupMembership: %v", err)
+	if err := newOrchestratorForTest(t, srv, core, adminGroupName).JoinClusterAdminGroup(context.Background(), cu); err != nil {
+		t.Fatalf("JoinClusterAdminGroup: %v", err)
 	}
 
 	want := client.CoGroupMemberCreateOne{
@@ -73,14 +73,14 @@ func TestProvisionAdminGroupMembership_JoinsAsPlainMember(t *testing.T) {
 }
 
 // Make sure a second run does not add a duplicate membership.
-func TestProvisionAdminGroupMembership_SecondRunAddsNothing(t *testing.T) {
+func TestJoinClusterAdminGroup_SecondRunAddsNothing(t *testing.T) {
 	reg := &mockRegistry{adminGroup: adminGroupID, adminMember: true}
 	srv := mockComanageServer(t, reg)
 	defer srv.Close()
 
 	cu := &models.ComputeClusterUser{ID: "ccu-1", UserID: "user-1", AccessLevel: models.ClusterAccessAdmin}
-	if err := newOrchestratorForTest(t, srv, adminCore(), adminGroupName).ProvisionAdminGroupMembership(context.Background(), cu); err != nil {
-		t.Fatalf("ProvisionAdminGroupMembership: %v", err)
+	if err := newOrchestratorForTest(t, srv, adminCore(), adminGroupName).JoinClusterAdminGroup(context.Background(), cu); err != nil {
+		t.Fatalf("JoinClusterAdminGroup: %v", err)
 	}
 	if len(reg.posted) != 0 {
 		t.Fatalf("posted %d memberships for an existing member, want 0", len(reg.posted))
@@ -88,14 +88,14 @@ func TestProvisionAdminGroupMembership_SecondRunAddsNothing(t *testing.T) {
 }
 
 // Make sure nothing is written when the user has no stored CoPerson.
-func TestProvisionAdminGroupMembership_NoStoredPersonWritesNothing(t *testing.T) {
+func TestJoinClusterAdminGroup_NoStoredPersonWritesNothing(t *testing.T) {
 	reg := &mockRegistry{adminGroup: adminGroupID}
 	srv := mockComanageServer(t, reg)
 	defer srv.Close()
 	core := &fakeCore{user: &models.User{ID: "user-1", Email: "admin@example.edu"}}
 
 	cu := &models.ComputeClusterUser{ID: "ccu-1", UserID: "user-1", AccessLevel: models.ClusterAccessAdmin}
-	err := newOrchestratorForTest(t, srv, core, adminGroupName).ProvisionAdminGroupMembership(context.Background(), cu)
+	err := newOrchestratorForTest(t, srv, core, adminGroupName).JoinClusterAdminGroup(context.Background(), cu)
 	if err == nil || !strings.Contains(err.Error(), "no stored CoPerson") {
 		t.Fatalf("err = %v, want no stored CoPerson", err)
 	}
@@ -108,7 +108,7 @@ func TestProvisionAdminGroupMembership_NoStoredPersonWritesNothing(t *testing.T)
 }
 
 // Make sure nothing is written when the admin group is not configured or not in the registry.
-func TestProvisionAdminGroupMembership_MissingGroupWritesNothing(t *testing.T) {
+func TestJoinClusterAdminGroup_MissingGroupWritesNothing(t *testing.T) {
 	tests := []struct {
 		name      string
 		groupName string
@@ -126,7 +126,7 @@ func TestProvisionAdminGroupMembership_MissingGroupWritesNothing(t *testing.T) {
 			core := adminCore()
 
 			cu := &models.ComputeClusterUser{ID: "ccu-1", UserID: "user-1", AccessLevel: models.ClusterAccessAdmin}
-			err := newOrchestratorForTest(t, srv, core, tt.groupName).ProvisionAdminGroupMembership(context.Background(), cu)
+			err := newOrchestratorForTest(t, srv, core, tt.groupName).JoinClusterAdminGroup(context.Background(), cu)
 			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
 				t.Fatalf("err = %v, want it to contain %q", err, tt.wantErr)
 			}

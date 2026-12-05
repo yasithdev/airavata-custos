@@ -312,7 +312,7 @@ func TestUnsubscribeStopsNewDeliveries(t *testing.T) {
 
 // Make sure the prune drops a topic a loaded subscriber no longer handles and
 // keeps every topic of a subscriber that did not load.
-func TestDeleteStaleKeepsSubscriptionsOfSubscribersThatDidNotLoad(t *testing.T) {
+func TestPruneKeepsSubscriptionsOfSubscribersThatDidNotLoad(t *testing.T) {
 	database := setupTestDB(t)
 	noop := func(context.Context, models.ComputeClusterUser) error { return nil }
 	earlier := newBus(t, database)
@@ -323,7 +323,7 @@ func TestDeleteStaleKeepsSubscriptionsOfSubscribersThatDidNotLoad(t *testing.T) 
 	// A fresh process where "loaded" dropped the delete topic and "absent" did not start.
 	bus := newBus(t, database)
 	bus.SubscribeComputeClusterUserCreated("loaded", noop)
-	bus.deleteStaleSubscriptions(context.Background())
+	bus.pruneSubscriptionsOnStart(context.Background())
 
 	subs, err := bus.store.ListSubscriptions(context.Background())
 	if err != nil {

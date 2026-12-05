@@ -32,17 +32,17 @@ type fakeOps struct {
 	admins      []string
 }
 
-func (f *fakeOps) ProvisionUnixClusterAccount(_ context.Context, cu *models.ComputeClusterUser) error {
+func (f *fakeOps) ProvisionComputeClusterUser(_ context.Context, cu *models.ComputeClusterUser) error {
 	f.provisioned = append(f.provisioned, cu.ID)
 	return nil
 }
-func (f *fakeOps) DeprovisionUnixClusterAccount(context.Context, *models.ComputeClusterUser) error {
+func (f *fakeOps) DeprovisionComputeClusterUser(context.Context, *models.ComputeClusterUser) error {
 	return nil
 }
 func (f *fakeOps) LinkUserToAccountPerson(context.Context, *models.ComputeClusterUser) error {
 	return nil
 }
-func (f *fakeOps) ProvisionAdminGroupMembership(_ context.Context, cu *models.ComputeClusterUser) error {
+func (f *fakeOps) JoinClusterAdminGroup(_ context.Context, cu *models.ComputeClusterUser) error {
 	f.admins = append(f.admins, cu.ID)
 	return nil
 }
